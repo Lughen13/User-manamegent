@@ -1,13 +1,13 @@
-package com.example.gestione_utenti;
+package com.example.user_management;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class GestioneUtentiApplication {
+public class UserManagementApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(GestioneUtentiApplication.class, args);
+		SpringApplication.run(UserManagementApplication.class, args);
 	}
 
 }

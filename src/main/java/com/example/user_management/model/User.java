@@ -1,4 +1,4 @@
-package com.example.gestione_utenti.model;
+package com.example.user_management.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,27 +7,24 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "utenti")
-public class Utente {
+@Table(name = "users")
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nome;
+    private String name;
 
     private String email;
 
-
-    public Utente() {
+    public User() {
     }
 
-
-    public Utente(String nome, String email) {
-        this.nome = nome;
+    public User(String name, String email) {
+        this.name = name;
         this.email = email;
     }
-
 
     public Long getId() {
         return id;
@@ -37,15 +34,13 @@ public class Utente {
         this.id = id;
     }
 
-
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setName(String name) {
+        this.name = name;
     }
-
 
     public String getEmail() {
         return email;

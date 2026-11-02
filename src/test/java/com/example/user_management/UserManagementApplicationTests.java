@@ -1,10 +1,10 @@
-package com.example.gestione_utenti;
+package com.example.user_management;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class GestioneUtentiApplicationTests {
+class UserManagementApplicationTests {
 
 	@Test
 	void contextLoads() {
