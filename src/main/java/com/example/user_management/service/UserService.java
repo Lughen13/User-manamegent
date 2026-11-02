@@ -56,4 +56,8 @@ public class UserService {
         userRepository.deleteById(id);
         return true;
     }
+
+    public List<User> searchUsers(String email, String name, Boolean active) {
+        return userRepository.searchUsers(email, name, active);
+    }
 }
