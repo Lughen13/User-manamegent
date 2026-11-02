@@ -43,6 +43,7 @@ public class UserService {
 
         user.setName(userData.getName());
         user.setEmail(userData.getEmail());
+        user.setActive(userData.isActive());
 
         return userRepository.save(user);
     }
