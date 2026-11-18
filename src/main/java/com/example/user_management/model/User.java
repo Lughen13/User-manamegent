@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 public class User {
@@ -15,20 +17,31 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String username;
+
     private String name;
 
+    private String surname;
+
     private String email;
+
+    private String password;
+
+    private String bio;
 
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+
+    // Costruttore vuoto richiesto da JPA
     public User() {
     }
 
-    public User(String name, String email) {
-        this.name = name;
-        this.email = email;
-    }
+
+    // GETTER E SETTER
 
     public Long getId() {
         return id;
@@ -38,6 +51,16 @@ public class User {
         this.id = id;
     }
 
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+
     public String getName() {
         return name;
     }
@@ -45,6 +68,16 @@ public class User {
     public void setName(String name) {
         this.name = name;
     }
+
+
+    public String getSurname() {
+        return surname;
+    }
+
+    public void setSurname(String surname) {
+        this.surname = surname;
+    }
+
 
     public String getEmail() {
         return email;
@@ -54,11 +87,39 @@ public class User {
         this.email = email;
     }
 
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+
     public boolean isActive() {
         return active;
     }
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

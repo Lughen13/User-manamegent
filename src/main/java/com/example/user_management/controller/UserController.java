@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.example.user_management.model.Community;
+import com.example.user_management.model.Post;
 
 import java.util.List;
 
@@ -30,6 +32,8 @@ public class UserController {
         return userService.getUsers();
     }
 
+
+
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         User user = userService.getUserById(id);
@@ -40,6 +44,8 @@ public class UserController {
 
         return ResponseEntity.ok(user);
     }
+
+
 
     @GetMapping("/search")
     public List<User> searchUsers(@RequestParam(required = false) String email,
@@ -74,5 +80,17 @@ public class UserController {
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{userId}/posts")
+    public List<Post> getPostsByUserId(@PathVariable Long userId) {
+        return userService.getPostsByUserId(userId);
+    }
+
+    @GetMapping("/{userId}/communities")
+    public List<Community> getCommunitiesByUserId(
+            @PathVariable Long userId) {
+
+        return userService.getCommunitiesByUserId(userId);
     }
 }

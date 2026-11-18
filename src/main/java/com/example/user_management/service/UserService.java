@@ -2,8 +2,12 @@ package com.example.user_management.service;
 
 import com.example.user_management.model.User;
 import com.example.user_management.repository.UserRepository;
+import com.example.user_management.model.Post;
+import com.example.user_management.repository.PostRepository;
 import org.springframework.stereotype.Service;
-
+import com.example.user_management.model.Community;
+import com.example.user_management.repository.CommunityRepository;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,13 +15,28 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PostRepository postRepository;
+    private final CommunityRepository communityRepository;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(
+            UserRepository userRepository,
+            PostRepository postRepository,
+            CommunityRepository communityRepository) {
+
         this.userRepository = userRepository;
+        this.postRepository = postRepository;
+        this.communityRepository = communityRepository;
     }
-
     public List<User> getUsers() {
         return userRepository.findAll();
+    }
+
+    public List<Post> getPostsByUserId(Long userId) {
+        return postRepository.findByUserId(userId);
+    }
+
+    public List<Community> getCommunitiesByUserId(Long userId) {
+        return communityRepository.findCommunitiesByUserId(userId);
     }
 
     public User getUserById(Long id) {
@@ -31,6 +50,7 @@ public class UserService {
     }
 
     public User createUser(User user) {
+        user.setCreatedAt(LocalDateTime.now());
         return userRepository.save(user);
     }
 
