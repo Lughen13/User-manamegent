@@ -1,6 +1,6 @@
 package com.example.user_management.repository;
 
-import com.example.user_management.model.Post;
+import com.example.user_management.entities.Post;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

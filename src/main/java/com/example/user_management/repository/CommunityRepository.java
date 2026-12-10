@@ -1,6 +1,6 @@
 package com.example.user_management.repository;
 
-import com.example.user_management.model.Community;
+import com.example.user_management.entities.Community;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

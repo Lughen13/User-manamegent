@@ -1,4 +1,4 @@
-package com.example.user_management.model;
+package com.example.user_management.entities;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

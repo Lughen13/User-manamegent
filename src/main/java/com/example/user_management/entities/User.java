@@ -1,4 +1,4 @@
-package com.example.user_management.model;
+package com.example.user_management.entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
 
@@ -17,12 +18,14 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = 30)
     private String username;
 
     private String name;
 
     private String surname;
 
+    @Column(nullable = false, unique = true, length = 254)
     private String email;
 
     private String password;
@@ -87,7 +90,7 @@ public class User {
         this.email = email;
     }
 
-
+    @JsonIgnore
     public String getPassword() {
         return password;
     }

@@ -1,6 +1,6 @@
 package com.example.user_management.service;
 
-import com.example.user_management.model.Comment;
+import com.example.user_management.entities.Comment;
 import com.example.user_management.repository.CommentRepository;
 import org.springframework.stereotype.Service;
 
