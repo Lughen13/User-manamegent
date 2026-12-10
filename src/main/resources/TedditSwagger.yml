@@ -1,0 +1,1339 @@
+openapi: 3.2.0
+
+info:
+  title: Swagger Teddit - OpenAPI 3.2
+  description: Rest API
+  version: 1.0.0
+
+paths:
+
+
+  /auth/login:
+
+    post:
+      summary: login
+      tags: 
+        - Login
+      description: Authenticate a user by username/email and password
+      requestBody: 
+        required: true
+        content: 
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      
+      responses:
+        '200':
+          description: Login successful
+          content: 
+            application/json: 
+              schema: 
+                $ref: '#/components/schemas/user'
+        '400':
+          description: Invalid login request (?)
+        '401':
+          description: Invalid username, email or password
+        '500':
+          description: Server error
+
+
+
+  /users:
+
+    post:
+      summary: Create a new user
+      tags:
+        - User
+      description: Create a new Teddit user
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/createUserRequest'
+
+      responses:
+
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/user'
+
+        '400':
+          description: Invalid user data
+
+        '409':
+          description: Username or email already exists
+
+        '500':
+          description: Server error
+  /users/{userId}:
+
+    get:
+      description: Return a user by id
+      tags:
+        - User
+
+      parameters:
+
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+
+      responses:
+
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/user'
+
+        '404':
+          description: User not found
+
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/serverError'
+    put:
+      description: Update an existing user
+      tags:
+        - User
+      parameters: 
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+
+      requestBody: 
+        required: true
+        content: 
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+
+      responses:
+        '200':
+          description: User update successfully
+          content: 
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/user'
+
+        '400':
+          description: Invalid user data
+        '404':
+          description: User not found
+        '409':
+          description: Username o email already exists
+        '500':
+          description: Server error
+    delete:
+      description: Delete an existing user
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path 
+          required: true
+          schema: 
+            type: integer 
+      responses:
+        '204':
+          description: User deleted successfully
+        '404':
+          description: User not found
+        '500': 
+          description: Server error
+
+  /users/{userId}/posts:
+    get:
+      description: Return all posts created by a specific User
+      tags:
+        - Posts
+        - User
+      parameters: 
+        - name: userId
+          in: path 
+          required: true 
+          schema:
+            type: integer 
+      responses:
+        '200':
+          description: User posts returned successfully
+          content: 
+            application/json: 
+              schema:
+                type: array 
+                items: 
+                  $ref: '#/components/schemas/Post'
+        '404':
+          description: User not found 
+        '500':
+          description: Server error
+        
+  /users/{userId}/communities:
+    get:
+      description: Return all communities joyned by a specific User
+      tags:
+        - Communities
+        - User
+      parameters: 
+        - name: userId
+          in: path 
+          required: true
+          schema:
+            type: integer 
+      responses:
+        '200':
+          description: User communities returned successfully
+          content: 
+            application/json: 
+              schema: 
+                type: array
+                items: 
+                  $ref: '#/components/schemas/community'
+        '404':
+          description: User not found
+        '500':
+          description: Server error
+
+  /communities:
+    get:
+      description: Return all communities
+      tags:
+        - Communities
+      parameters: 
+        - name: sort 
+          in: query 
+          required: false
+          schema:
+            type: string 
+            enum:
+              - members
+              - new
+      responses: 
+        '200':
+          description: communities returned successfully
+          content: 
+            application/json: 
+              schema:
+                type: array
+                items: 
+                  $ref: '#/components/schemas/community'
+        '500':
+          description: Server error
+    post:
+      description: Create a new community
+      tags:
+        - Communities
+      requestBody: 
+        required: true
+        content: 
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/CreateCommunityRequest'
+      responses:
+        '201':
+          description: Community created successfully
+          content: 
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/community'
+        '400':
+          description: Invalid community data 
+        '409':
+          description: Community name already exist
+        '500':
+          description: Error server 
+
+  /communities/{communityId}:
+    get:
+      description: Return a specific community
+      tags:
+        - Communities
+      parameters: 
+        - name: communityId
+          in: path 
+          required: true
+          schema:
+            type: integer
+
+      responses: 
+        '200':
+          description: community found
+          content: 
+            application/json: 
+              schema: 
+                $ref: '#/components/schemas/community'
+
+        '404':
+          description: community not found
+
+        '500':
+          description: Server error
+    put:
+      description: Update an existing community 
+      tags:
+        - Communities
+      parameters: 
+        - name: communityId
+          in: path 
+          required: true
+          schema: 
+            type: integer
+      requestBody: 
+        required: true
+        content:
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/UpdateCommunityRequest'
+      responses: 
+        '200':
+          description: Community update successfully
+          content: 
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/community'
+        '400':
+          description: Invalid community data 
+        '403':
+          description: User is not authorized 
+        '404':
+          description: Community not found 
+        '500':
+          description: Server error 
+    delete:
+      description: Delete an existing community 
+      tags:
+        - Communities
+      parameters: 
+        - name: communityId
+          in: path 
+          required: true
+          schema:
+            type: integer 
+      responses: 
+        '204':
+          description: Community deleted successfully
+        '403': 
+          description: User is not authorized to delete this community
+        '404':
+          description: Community not found
+        '500':
+          description:  Server error
+
+
+  /communities/{communityId}/members:
+    get:
+      description: Return members of a specific community
+      tags:
+        - Communities
+        - Membership
+      parameters: 
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query 
+          required: false
+          schema: 
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query 
+          required: false
+          schema:
+            type: integer 
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses: 
+        '200':
+          description: Community members returned successfully
+          content: 
+            application/json: 
+              schema: 
+                $ref: '#/components/schemas/MemberPage'
+        '400':
+          description: Invalid paginations parameters
+        '404':
+          description: Community not found
+        '500':
+          description: Server error
+
+  /communities/{communityId}/posts:
+    get:
+      description: Return all posts of a specific community
+      tags:
+        - Communities
+        - Posts
+      parameters: 
+        - name: communityId
+          in: path 
+          required: true
+          schema:
+            type: integer
+        - name: sort
+          in: query 
+          required: false
+          schema:
+            type: string
+            enum:
+              - new
+              - top
+            default: new
+
+      responses:
+        '200':
+          description: Community post returned successfully
+          content: 
+            application/json: 
+              schema:
+                type: array
+                items: 
+                  $ref: '#/components/schemas/Post'
+
+        '400':
+          description: Invalid sort parameter 
+
+        '404':
+          description: community not found
+        '500':
+          description: Server error
+
+  /communities/{communityId}/join:
+    post:
+      description: Join a specific Community
+      tags:
+        - Communities
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: integer 
+      
+      responses: 
+        '201':
+          description: User joined the community successfully
+          content: 
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/Membership'
+        '404':
+          description: Community not found
+        '409':
+          description: User is already a member of the community 
+        '500':
+          description: Server error
+  /communities/{communityId}/leave:
+    delete:
+      description: Leave a specific community
+      tags:
+        - Communities
+        - Membership
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: integer 
+      responses:
+        '204':
+          description:
+            User left the community successfully
+        '404': 
+          description: Community or membership not found 
+        '500': 
+          description: Server error
+  
+  /posts:
+    get:
+      description: Return posts
+      tags:
+        - Posts
+      parameters:
+        - name: sort 
+          in: query
+          required: false
+          schema:
+            type: string 
+            enum:
+              - new 
+              - top
+            default: new
+      responses:
+        '200':
+          description: Posts returned successfully
+          content:
+            application/json: 
+              schema: 
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '400':
+          description: Invalid sort parameter 
+        '500': 
+          description: Server error
+    post:
+      description: Create a post 
+      tags:
+        - Posts
+      requestBody: 
+        required: true
+        content:
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+      responses:
+        '201':
+          description: Post created successfully
+          content:
+            application/json: 
+              schema: 
+                $ref: '#/components/schemas/Post'
+        '400': 
+          description: Invalid post data
+        '403': 
+          description: User is not a member of the community 
+        '404':
+          description: Community not found
+        '500':
+          description: Server error
+
+  /posts/{postId}:
+    get:
+      description: Return a specific post
+      tags:
+        - Posts
+      parameters:
+        - name: postId
+          in: path 
+          required: true
+          schema:
+            type: integer
+      responses: 
+        '200':
+          description: Post found 
+          content:
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          description: Post not found 
+        '500':
+          description: Server error
+    put:
+      description: Update an existing post
+      tags:
+        - Posts
+      parameters: 
+        - name: postId
+          in: path 
+          required: true
+          schema: 
+            type: integer 
+      requestBody: 
+        required: true
+        content:
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/UpdatePostRequest'
+      responses: 
+        '200':
+          description: Post updated successfully
+          content: 
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/Post'
+
+        '400': 
+          description: Invalid post data
+        '403':
+          description: User is not authorized to update the post 
+        '404':
+          description: Post not found
+        '500':
+          description: Server error  
+    delete:
+      description: Delete a existing post 
+      tags: 
+        - Posts
+      parameters: 
+        - name: postId 
+          in: path 
+          required: true 
+          schema:
+            type: integer 
+
+      responses:
+        '204':
+          description: Post deleted successfully
+        '403':
+          description: User is not authorized to delete the post 
+        '404':
+          description: Post not found
+        '500':
+          description: Server error
+
+  /posts/{postId}/comments:
+    get:
+      description: Return all comments of a specific Post
+      tags:
+        - Posts
+        - Comments
+      parameters: 
+        - name: postId
+          in: path 
+          required: true
+          schema:
+            type: integer 
+      responses: 
+        '200':
+          description: Post comments returned successfully
+          content: 
+            application/json: 
+              schema:
+                type: array 
+                items: 
+                  $ref: '#/components/schemas/Comments'
+                
+        '404':
+          description: Post not found 
+        '500': 
+          description: Server error
+    post:
+      description: Create a comment 
+      tags: 
+        - Comments 
+        - Posts
+      parameters: 
+        - name: postId 
+          in: path 
+          required: true 
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: Comment created successfully
+          content: 
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/Comments'
+        '400':
+          description: Invalid comment data 
+        '404':
+          description: Post not found 
+        '500':
+          description: Server error 
+
+  /posts/{postId}/vote:
+    put:
+      description: Create or update the current user's vote o a Post
+      tags:
+        - Posts
+        - Votes
+      parameters:
+        - name: postId 
+          in: path 
+          required: true 
+          schema:
+            type: integer 
+      requestBody:
+        required: true 
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteRequest'
+      responses:
+        '200':
+          description: Vote saved successfully
+          content:
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/VoteResponse'
+        '404':
+          description: Post not found
+        '500':
+          description: Server error
+    delete:
+      description: Remove the currentuser's vote from a Post
+      tags:
+        - Votes
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer 
+      responses:
+        '204':
+          description: Vote removed successfully
+        '404':
+          description: Post or vote not found
+        '500': 
+          description: Server error
+
+
+  /comments/{commentId}:
+    put:
+      description: Update an existing Comment
+      tags:
+        - Comments
+      parameters: 
+        - name: commentId
+          in: path 
+          required: true
+          schema:
+            type: integer 
+      requestBody: 
+        required: true
+        content:
+          application/json: 
+            schema:
+              $ref: '#/components/schemas/UpdateCommentRequest'
+      responses:
+        '200':
+          description: Comment update successfully
+          content: 
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/Comments'
+        '400':
+          description: invalid comment data 
+        '403':
+          description: User is not authorized to update this comment
+        '404': 
+          description: Comment not found
+        '500': 
+          description: Server error 
+    
+    delete:
+      description: Delete an existing comment
+      tags:
+        - Comments
+      parameters: 
+        - name: commentId
+          in: path 
+          required: true
+          schema:
+            type: integer 
+      responses: 
+        '204':
+          description: Comment deleted successfully
+        '403':
+          description: User is not authorized to delete this comment 
+        '404': 
+          description: Comment not found 
+        '500':
+          description: Server error
+  /comments/{commentId}/vote:
+    put:
+      description: Create or update the current user's vote on a comment
+      tags:
+        - Comments
+        - Votes
+      parameters:
+        - name: commentId 
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody: 
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteRequest'
+      responses:
+        '200':
+          description: Comment vote saved successfully
+          content:
+            application/json: 
+              schema:
+                $ref: '#/components/schemas/VoteResponse'
+        '404':
+          description: Comment not found
+        '500':
+          description: Server error
+    delete:
+      description: Remove the current user's vote from a Comment
+      tags:
+        - Comments
+        - Votes
+      parameters:
+        - name: commentId
+          in: path 
+          required: true
+          schema:
+            type: integer 
+      responses:
+        '204':
+          description: Comment vote removed successfully
+        '404':
+          description: Comment or vote not found 
+        '500':
+          description: Server error
+  /feed:
+    get:
+      description: Return posts from the communities joined by the current user
+      tags:
+        - Feed
+      parameters: 
+        - name: sort 
+          in: query 
+          required: false 
+          schema: 
+            type: string 
+            enum:
+              - new
+              - top
+            default: new
+      responses:
+        '200':
+          description: Feed returned successfully
+          content: 
+            application/json: 
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '400':
+          description: Invalid sort parameter 
+        '500':
+          description: Server error
+
+
+
+
+  
+
+components:
+
+  schemas:
+
+    VoteRequest:
+      type: object 
+      required:
+        - value 
+      properties: 
+        value:
+          type: integer 
+          enum:
+            - 1
+            - -1 
+          examples:
+            - 1
+
+    VoteResponse:
+      type: object 
+      properties: 
+        value:
+          type: integer 
+          enum:
+            - 1 
+            - -1
+          examples:
+            - 1
+        
+        score:
+          type: integer
+          examples:
+            - 8
+
+    UpdateCommentRequest:
+      type: object 
+      required:
+        - content 
+      properties: 
+        content:
+          type: string 
+          examples:
+            - Ho modificato il commento 
+
+    CreateCommentRequest:
+      type: object
+      required: 
+        - content 
+      properties: 
+        content:
+          type: string 
+          examples:
+            - Sono d'accordo con il soggetto in questione
+
+    Comments:
+      type: object
+      properties: 
+        commentId:
+          type: integer 
+          examples:
+            - 3
+        
+        postId:
+          type: integer 
+          examples:
+            - 13
+        
+        authorId:
+          type: integer
+          examples: 
+            - 17
+        
+        AuthorUsername:
+          type: string 
+          examples:
+            - LucaLoi 
+        
+        content:
+          type: string 
+          examples:
+            - Questo post mi piace tanto!
+
+        createdAt:
+          type: string
+          format: date-time
+          examples:
+            - '2026-11-17T15:00:00Z'
+        
+        updateAt:
+          type: 
+            - string
+            - "null"
+          format: date-time
+          examples:
+            - null
+
+        score:
+          type: integer 
+          examples:
+            - 5
+        
+        CurrentUserVote:
+          type:
+            - integer
+            - 'null'
+          examples:
+            - 1
+        
+
+
+    UpdatePostRequest:
+      type: object
+      required: 
+        - title
+        - content 
+
+      properties: 
+        title:
+          type: string 
+          examples:
+            - Differenza tra Put e Patch 
+
+        content:
+          type: string 
+          examples:
+            - Ho aggiornato il contenuto del post
+
+    CreatePostRequest:
+      type: object 
+      required:
+        - communityId
+        - title
+        - content
+      properties: 
+        
+        communityId:
+          type: integer 
+          examples:
+            - 3
+
+        title: 
+          type: string 
+          examples:
+            - Differenza tra Put e Patch
+        
+        content:
+          type: string 
+          examples:
+            - Sto cercando di capire quando utilizzare Put e Patch
+
+    UpdateCommunityRequest:
+      type: object 
+      required: 
+        - description
+      properties: 
+        
+        description:
+          type: string 
+          examples:
+            - Community dedicata a Java e springboot 
+
+    CreateCommunityRequest:
+      type: object
+      required: 
+        - name
+        - description
+      properties: 
+        name:
+          type: string 
+          examples:
+            - Java
+        description:
+          type: string
+          examples:
+            - Community che parla di Java
+    
+    Member:
+
+      type: object
+
+      properties: 
+        UserId:
+          type: integer 
+          examples:
+            - 2 
+        
+        username:
+          type: string 
+          examples:
+            - LucaLoi
+        
+        name:
+          type: string
+          examples:
+            - Luca 
+        
+        surname:
+          type: string 
+          examples:
+            - Loi
+
+        joinedAt:
+          type: string
+          format: date-time 
+          examples:
+            - '2026-11-16T17:41:00Z'
+        
+        role:
+          type: string 
+          examples:
+            - Member
+
+
+    MemberPage:
+      type: object
+      properties: 
+        
+        content:
+          type: array 
+          items: 
+            $ref: '#/components/schemas/Member'
+
+        page:
+          type: integer 
+          examples:
+            - 0
+
+        size: 
+          type: integer
+          examples:
+            - 20
+
+        last:
+          type: boolean
+          examples:
+            - false
+
+    Membership:
+      type: object 
+
+      properties: 
+        
+        userId:
+          type: integer 
+          examples:
+            - 2
+
+        communityId:
+          type: integer 
+          examples:
+            - 3 
+
+        joinedAt: 
+          type: string 
+          format: date-time 
+          examples:
+            - '2026-11-16T17:41:00.000Z'
+
+    LoginRequest:
+      type: object
+
+      required: 
+        - usernameOrEmail
+        - password 
+      
+      properties: 
+        
+        usernameOrEmail:
+          type: string 
+          examples:
+            - LucaLoi
+
+        password:
+          type: string
+          examples:
+            - 12345678
+
+    UpdateUserRequest:
+      type: object
+
+      required: 
+        - username
+        - name
+        - surname
+        - email
+
+      properties: 
+        
+        username:
+          type: string
+          examples:
+            - LucaLoi
+        
+        name:
+          type: string 
+          examples:
+            - Luca
+        
+        surname:
+          type: string 
+          examples:
+            - Loi
+
+        email:
+          type: string 
+          format: email
+          examples:
+            - prova@example.com
+
+        bio:
+          type: string 
+          examples:
+            - Cagliari Calcio football player
+
+    createUserRequest:
+      type: object
+
+      required:
+        - username
+        - name
+        - surname
+        - email
+        - password
+
+      properties:
+
+        username:
+          type: string
+          examples:
+            - LucaLoi
+
+        name:
+          type: string
+          examples:
+            - Luca
+
+        surname:
+          type: string
+          examples:
+            - Loi
+
+        email:
+          type: string
+          format: email
+          examples:
+            - loiluca@example.com
+
+        password:
+          type: string
+          format: password
+          examples:
+            - 12345678
+
+    user:
+      type: object
+
+      properties:
+
+        userId:
+          type: integer
+          examples:
+            - 2
+
+        username:
+          type: string
+          examples:
+            - Lucaloi
+
+        name:
+          type: string
+          examples:
+            - Luca
+
+        surname:
+          type: string
+          examples:
+            - Loi
+
+        email:
+          type: string
+          format: email
+          examples:
+            - luca@example.com
+
+    Post:
+      type: object
+      properties: 
+        
+        postId:
+          type: integer 
+          examples:
+            - 15
+
+        title: 
+          type: string 
+          examples:
+            - Le regole del Calcio
+
+        content:
+          type: string 
+          examples:
+            - Quanto è larga la porta ?
+
+        AuthorId:
+          type: integer 
+          examples:
+            - 2 
+
+        AuthorUsername:
+          type: string 
+          examples:
+            - LucaLoi 
+        
+        communityId:
+          type: integer 
+          examples:
+            - 3
+
+        CommunityName:
+          type: string 
+          examples:
+            - Java 
+
+        createdAt: 
+          type: string 
+          format: date-time
+          examples:
+            - '2026-11-16T17:41:00.000Z'
+
+        updateAt:
+          type: 
+            - string
+            - "null"
+          format: date-time
+          examples:
+            - null
+
+        score:
+          type: integer 
+          examples:
+            - 8
+
+        commentCount:
+          type: integer 
+          examples:
+            - 4
+
+        CurrentUserVote:
+          type:
+            - integer
+            - "null"
+          minimum: -1
+          maximun: 1
+          examples:
+            - 1
+
+        
+
+    community:
+      type: object 
+      properties: 
+        communityId:
+          type: integer 
+          examples:
+            - 2
+        
+        name:
+          type: string 
+          examples:
+            - Football 
+        
+        description:
+          type: string
+          examples:
+            - Calcio, calcio e ancora Calcio
+
+        createdAt:
+          type: string
+          format: date-time
+          examples:
+            - '2026-11-16T17:41:00.000Z'
+
+        memberCount: 
+          type: integer
+          examples:
+            - 123
+        
+        postCount:
+          type: integer 
+          examples:
+            - 45
+
+        joined:
+          type: boolean
+          examples:
+            - true
+
+    serverError:
+      type: object
+
+      properties:
+
+        errorType:
+          type: string
+          examples:
+            - InternalServerError
+
+        errorDetails:
+          type: string
+          examples:
+            - An unexpected error occurred
