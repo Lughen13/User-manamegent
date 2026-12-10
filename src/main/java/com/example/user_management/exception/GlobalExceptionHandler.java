@@ -43,4 +43,14 @@ public class GlobalExceptionHandler {
                         "error", "Operazione in conflitto con i vincoli del database"
                 ));
     }
+
+    @ExceptionHandler(DuplicateUserException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateUser(
+            DuplicateUserException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
 }
