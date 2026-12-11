@@ -2,6 +2,8 @@ package com.example.user_management.repository;
 
 import com.example.user_management.entities.Membership;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,5 +33,10 @@ public interface MembershipRepository
     long deleteByUserIdAndCommunityId(
             Long userId,
             Long communityId
+    );
+
+    Page<Membership> findByCommunityId(
+            Long communityId,
+            Pageable pageable
     );
 }

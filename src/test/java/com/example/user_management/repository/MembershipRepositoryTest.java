@@ -8,6 +8,8 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.dao.DataIntegrityViolationException;
 import java.time.LocalDateTime;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -193,5 +195,51 @@ class MembershipRepositoryTest {
                 DataIntegrityViolationException.class,
                 () -> membershipRepository.saveAndFlush(membership2)
         );
+    }
+
+    @Test
+    void findByCommunityId_shouldReturnPaginatedMembers() {
+
+        // ARRANGE
+        Long communityId = 5L;
+
+        for (long userId = 1; userId <= 5; userId++) {
+
+            Membership membership = new Membership();
+
+            membership.setUserId(userId);
+            membership.setCommunityId(communityId);
+            membership.setJoinedAt(LocalDateTime.now());
+            membership.setRole("MEMBER");
+
+            membershipRepository.save(membership);
+        }
+
+        // Aggiungiamo un'iscrizione a un'altra community
+        Membership otherMembership = new Membership();
+        otherMembership.setUserId(10L);
+        otherMembership.setCommunityId(8L);
+        otherMembership.setJoinedAt(LocalDateTime.now());
+        otherMembership.setRole("MEMBER");
+
+        membershipRepository.save(otherMembership);
+        membershipRepository.flush();
+
+        // ACT
+        Page<Membership> result =
+                membershipRepository.findByCommunityId(
+                        communityId,
+                        PageRequest.of(0, 2)
+                );
+
+        // ASSERT
+        assertEquals(2, result.getContent().size());
+        assertEquals(5, result.getTotalElements());
+        assertEquals(3, result.getTotalPages());
+        assertEquals(0, result.getNumber());
+        assertFalse(result.isLast());
+
+        assertTrue(result.getContent().stream()
+                .allMatch(m -> m.getCommunityId().equals(communityId)));
     }
 }

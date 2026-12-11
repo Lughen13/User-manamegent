@@ -1,18 +1,14 @@
 openapi: 3.0.3
-
 info:
   title: Swagger Teddit - OpenAPI 3.0
   description: Rest API
   version: 1.0.0
-
 paths:
-
   /auth/login:
     post:
-      summary: login
+      description: Authenticate a user by username/email and password
       tags:
         - Login
-      description: Authenticate a user by username/email and password
       requestBody:
         required: true
         content:
@@ -32,13 +28,12 @@ paths:
           description: Invalid username, email or password
         '500':
           description: Server error
-
+      summary: login
   /users:
     post:
-      summary: Create a new user
+      description: Create a new Teddit user
       tags:
         - User
-      description: Create a new Teddit user
       requestBody:
         required: true
         content:
@@ -58,13 +53,13 @@ paths:
           description: Username or email already exists
         '500':
           description: Server error
-
+      summary: Create a new user
   /users/{userId}:
     get:
       description: Return a user by id
       tags:
         - User
-      parameters:
+      parameters: &id001
         - name: userId
           in: path
           required: true
@@ -85,17 +80,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/serverError'
-
     put:
       description: Update an existing user
       tags:
         - User
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id001
       requestBody:
         required: true
         content:
@@ -117,17 +106,11 @@ paths:
           description: Username or email already exists
         '500':
           description: Server error
-
     delete:
       description: Delete an existing user
       tags:
         - User
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id001
       responses:
         '204':
           description: User deleted successfully
@@ -135,19 +118,13 @@ paths:
           description: User not found
         '500':
           description: Server error
-
   /users/{userId}/posts:
     get:
       description: Return all posts created by a specific User
       tags:
         - Posts
         - User
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id001
       responses:
         '200':
           description: User posts returned successfully
@@ -161,19 +138,13 @@ paths:
           description: User not found
         '500':
           description: Server error
-
   /users/{userId}/communities:
     get:
       description: Return all communities joined by a specific User
       tags:
         - Communities
         - User
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id001
       responses:
         '200':
           description: User communities returned successfully
@@ -187,7 +158,6 @@ paths:
           description: User not found
         '500':
           description: Server error
-
   /communities:
     get:
       description: Return all communities
@@ -213,7 +183,6 @@ paths:
                   $ref: '#/components/schemas/community'
         '500':
           description: Server error
-
     post:
       description: Create a new community
       tags:
@@ -237,14 +206,14 @@ paths:
           description: Community name already exists
         '500':
           description: Server error
-
   /communities/{communityId}:
     get:
       description: Return a specific community
       tags:
         - Communities
-      parameters:
-        - name: communityId
+      parameters: &id002
+        - &id003
+          name: communityId
           in: path
           required: true
           schema:
@@ -260,17 +229,11 @@ paths:
           description: Community not found
         '500':
           description: Server error
-
     put:
       description: Update an existing community
       tags:
         - Communities
-      parameters:
-        - name: communityId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id002
       requestBody:
         required: true
         content:
@@ -292,17 +255,11 @@ paths:
           description: Community not found
         '500':
           description: Server error
-
     delete:
       description: Delete an existing community
       tags:
         - Communities
-      parameters:
-        - name: communityId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id002
       responses:
         '204':
           description: Community deleted successfully
@@ -312,7 +269,6 @@ paths:
           description: Community not found
         '500':
           description: Server error
-
   /communities/{communityId}/members:
     get:
       description: Return members of a specific community
@@ -320,11 +276,7 @@ paths:
         - Communities
         - Membership
       parameters:
-        - name: communityId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - *id003
         - name: page
           in: query
           required: false
@@ -353,7 +305,6 @@ paths:
           description: Community not found
         '500':
           description: Server error
-
   /communities/{communityId}/posts:
     get:
       description: Return all posts of a specific community
@@ -361,11 +312,7 @@ paths:
         - Communities
         - Posts
       parameters:
-        - name: communityId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - *id003
         - name: sort
           in: query
           required: false
@@ -390,18 +337,26 @@ paths:
           description: Community not found
         '500':
           description: Server error
-
   /communities/{communityId}/join:
     post:
       description: Join a specific Community
       tags:
         - Communities
-      parameters:
-        - name: communityId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userId
+              properties:
+                userId:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  example: 1
       responses:
         '201':
           description: User joined the community successfully
@@ -415,7 +370,6 @@ paths:
           description: User is already a member of the community
         '500':
           description: Server error
-
   /communities/{communityId}/leave:
     delete:
       description: Leave a specific community
@@ -428,14 +382,23 @@ paths:
           required: true
           schema:
             type: integer
+            format: int64
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
       responses:
         '204':
           description: User left the community successfully
+        '400':
+          description: Invalid request parameters
         '404':
           description: Community or membership not found
         '500':
           description: Server error
-
   /posts:
     get:
       description: Return posts
@@ -464,7 +427,6 @@ paths:
           description: Invalid sort parameter
         '500':
           description: Server error
-
     post:
       description: Create a post
       tags:
@@ -490,13 +452,12 @@ paths:
           description: Community not found
         '500':
           description: Server error
-
   /posts/{postId}:
     get:
       description: Return a specific post
       tags:
         - Posts
-      parameters:
+      parameters: &id004
         - name: postId
           in: path
           required: true
@@ -513,17 +474,11 @@ paths:
           description: Post not found
         '500':
           description: Server error
-
     put:
       description: Update an existing post
       tags:
         - Posts
-      parameters:
-        - name: postId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id004
       requestBody:
         required: true
         content:
@@ -545,17 +500,11 @@ paths:
           description: Post not found
         '500':
           description: Server error
-
     delete:
       description: Delete an existing post
       tags:
         - Posts
-      parameters:
-        - name: postId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id004
       responses:
         '204':
           description: Post deleted successfully
@@ -565,19 +514,13 @@ paths:
           description: Post not found
         '500':
           description: Server error
-
   /posts/{postId}/comments:
     get:
       description: Return all comments of a specific Post
       tags:
         - Posts
         - Comments
-      parameters:
-        - name: postId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id004
       responses:
         '200':
           description: Post comments returned successfully
@@ -591,18 +534,12 @@ paths:
           description: Post not found
         '500':
           description: Server error
-
     post:
       description: Create a comment
       tags:
         - Comments
         - Posts
-      parameters:
-        - name: postId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id004
       requestBody:
         required: true
         content:
@@ -622,19 +559,13 @@ paths:
           description: Post not found
         '500':
           description: Server error
-
   /posts/{postId}/vote:
     put:
       description: Create or update the current user's vote on a Post
       tags:
         - Posts
         - Votes
-      parameters:
-        - name: postId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id004
       requestBody:
         required: true
         content:
@@ -652,17 +583,11 @@ paths:
           description: Post not found
         '500':
           description: Server error
-
     delete:
       description: Remove the current user's vote from a Post
       tags:
         - Votes
-      parameters:
-        - name: postId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id004
       responses:
         '204':
           description: Vote removed successfully
@@ -670,13 +595,12 @@ paths:
           description: Post or vote not found
         '500':
           description: Server error
-
   /comments/{commentId}:
     put:
       description: Update an existing Comment
       tags:
         - Comments
-      parameters:
+      parameters: &id005
         - name: commentId
           in: path
           required: true
@@ -703,17 +627,11 @@ paths:
           description: Comment not found
         '500':
           description: Server error
-
     delete:
       description: Delete an existing comment
       tags:
         - Comments
-      parameters:
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id005
       responses:
         '204':
           description: Comment deleted successfully
@@ -723,19 +641,13 @@ paths:
           description: Comment not found
         '500':
           description: Server error
-
   /comments/{commentId}/vote:
     put:
       description: Create or update the current user's vote on a comment
       tags:
         - Comments
         - Votes
-      parameters:
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id005
       requestBody:
         required: true
         content:
@@ -753,18 +665,12 @@ paths:
           description: Comment not found
         '500':
           description: Server error
-
     delete:
       description: Remove the current user's vote from a Comment
       tags:
         - Comments
         - Votes
-      parameters:
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: integer
+      parameters: *id005
       responses:
         '204':
           description: Comment vote removed successfully
@@ -772,7 +678,6 @@ paths:
           description: Comment or vote not found
         '500':
           description: Server error
-
   /feed:
     get:
       description: Return posts from the communities joined by the current user
@@ -801,10 +706,8 @@ paths:
           description: Invalid sort parameter
         '500':
           description: Server error
-
 components:
   schemas:
-
     VoteRequest:
       type: object
       required:
@@ -816,7 +719,6 @@ components:
             - 1
             - -1
           example: 1
-
     VoteResponse:
       type: object
       properties:
@@ -829,7 +731,6 @@ components:
         score:
           type: integer
           example: 8
-
     UpdateCommentRequest:
       type: object
       required:
@@ -838,7 +739,6 @@ components:
         content:
           type: string
           example: Ho modificato il commento
-
     CreateCommentRequest:
       type: object
       required:
@@ -847,7 +747,6 @@ components:
         content:
           type: string
           example: Sono d'accordo con il soggetto in questione
-
     Comments:
       type: object
       properties:
@@ -873,8 +772,8 @@ components:
         updateAt:
           type: string
           format: date-time
-          nullable: true
           example: null
+          nullable: true
         score:
           type: integer
           example: 5
@@ -884,7 +783,6 @@ components:
           maximum: 1
           nullable: true
           example: 1
-
     UpdatePostRequest:
       type: object
       required:
@@ -897,7 +795,6 @@ components:
         content:
           type: string
           example: Ho aggiornato il contenuto del post
-
     CreatePostRequest:
       type: object
       required:
@@ -914,7 +811,6 @@ components:
         content:
           type: string
           example: Sto cercando di capire quando utilizzare Put e Patch
-
     UpdateCommunityRequest:
       type: object
       required:
@@ -923,7 +819,6 @@ components:
         description:
           type: string
           example: Community dedicata a Java e Spring Boot
-
     CreateCommunityRequest:
       type: object
       required:
@@ -936,12 +831,19 @@ components:
         description:
           type: string
           example: Community che parla di Java
-
     Member:
       type: object
+      required:
+        - userId
+        - username
+        - name
+        - surname
+        - joinedAt
+        - role
       properties:
-        UserId:
+        userId:
           type: integer
+          format: int64
           example: 2
         username:
           type: string
@@ -958,10 +860,20 @@ components:
           example: '2026-11-16T17:41:00Z'
         role:
           type: string
-          example: Member
-
+          enum:
+            - MEMBER
+            - MODERATOR
+            - ADMIN
+          example: MEMBER
     MemberPage:
       type: object
+      required:
+        - content
+        - page
+        - size
+        - last
+        - totalElements
+        - totalPages
       properties:
         content:
           type: array
@@ -969,14 +881,22 @@ components:
             $ref: '#/components/schemas/Member'
         page:
           type: integer
+          minimum: 0
           example: 0
         size:
           type: integer
+          minimum: 1
           example: 20
         last:
           type: boolean
           example: false
-
+        totalElements:
+          type: integer
+          format: int64
+          example: 45
+        totalPages:
+          type: integer
+          example: 3
     Membership:
       type: object
       properties:
@@ -990,7 +910,6 @@ components:
           type: string
           format: date-time
           example: '2026-11-16T17:41:00.000Z'
-
     LoginRequest:
       type: object
       required:
@@ -1004,7 +923,6 @@ components:
           type: string
           format: password
           example: '12345678'
-
     UpdateUserRequest:
       type: object
       required:
@@ -1029,7 +947,6 @@ components:
         bio:
           type: string
           example: Cagliari Calcio football player
-
     createUserRequest:
       type: object
       required:
@@ -1038,40 +955,34 @@ components:
         - surname
         - email
         - password
-
       properties:
         username:
           type: string
           minLength: 3
           maxLength: 30
           example: LucaLoi
-
         name:
           type: string
           minLength: 1
           maxLength: 50
           example: Luca
-
         surname:
           type: string
           minLength: 1
           maxLength: 50
           example: Loi
-
         email:
           type: string
           format: email
           minLength: 1
           maxLength: 254
           example: loiluca@example.com
-
         password:
           type: string
           format: password
           minLength: 8
           maxLength: 72
-          example: 'Test12345!'
-
+          example: Test12345!
     user:
       type: object
       properties:
@@ -1091,7 +1002,6 @@ components:
           type: string
           format: email
           example: luca@example.com
-
     Post:
       type: object
       properties:
@@ -1123,8 +1033,8 @@ components:
         updateAt:
           type: string
           format: date-time
-          nullable: true
           example: null
+          nullable: true
         score:
           type: integer
           example: 8
@@ -1137,7 +1047,6 @@ components:
           maximum: 1
           nullable: true
           example: 1
-
     community:
       type: object
       properties:
@@ -1163,7 +1072,6 @@ components:
         joined:
           type: boolean
           example: true
-
     serverError:
       type: object
       properties:
