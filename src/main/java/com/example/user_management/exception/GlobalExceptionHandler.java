@@ -80,4 +80,13 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", ex.getMessage()));
     }
 
+    @ExceptionHandler(CommunityNotEmptyException.class)
+    public ResponseEntity<Map<String, String>> handleCommunityNotEmpty(
+            CommunityNotEmptyException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
 }

@@ -8,4 +8,8 @@ import java.util.List;
 public interface PostRepository extends JpaRepository<Post, Long> {
 
     List<Post> findByUserId(Long userId);
+
+    List<Post> findByCommunityId(Long communityId);
+
+    boolean existsByCommunityId(Long communityId);
 }

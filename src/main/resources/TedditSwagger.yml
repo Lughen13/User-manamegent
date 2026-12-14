@@ -818,6 +818,9 @@ components:
       properties:
         description:
           type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: '.*\S.*'
           example: Community dedicata a Java e Spring Boot
     CreateCommunityRequest:
       type: object

@@ -25,6 +25,7 @@ public interface MembershipRepository
 
     // Recupera tutti gli iscritti di una community
     List<Membership> findByCommunityId(Long communityId);
+    boolean existsByCommunityId(Long communityId);
 
     // Recupera tutte le iscrizioni di un utente
     List<Membership> findByUserId(Long userId);
