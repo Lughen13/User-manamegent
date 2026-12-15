@@ -9,6 +9,7 @@ import com.example.user_management.model.VoteRequest;
 import com.example.user_management.model.VoteResponse;
 import com.example.user_management.service.CommentService;
 import com.example.user_management.service.CommentVoteService;
+import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,7 +45,17 @@ public class CommentController implements CommentsApi {
     public ResponseEntity<Void> commentsCommentIdDelete(
             Integer commentId) {
 
-        commentService.deleteComment(commentId.longValue());
+        // Identificativo temporaneo per il progetto pilota
+        Long userId = 1L;
+
+        boolean deleted = commentService.deleteComment(
+                commentId.longValue(),
+                userId
+        );
+
+        if (!deleted) {
+            return ResponseEntity.notFound().build();
+        }
 
         return ResponseEntity.noContent().build();
     }
@@ -53,7 +64,7 @@ public class CommentController implements CommentsApi {
     @Override
     public ResponseEntity<Comments> commentsCommentIdPut(
             Integer commentId,
-            UpdateCommentRequest updateCommentRequest) {
+            @Valid UpdateCommentRequest updateCommentRequest) {
 
         Comment commentData = new Comment();
 
@@ -61,11 +72,11 @@ public class CommentController implements CommentsApi {
                 updateCommentRequest.getContent()
         );
 
-        Comment updatedComment =
-                commentService.updateComment(
-                        commentId.longValue(),
-                        commentData
-                );
+        Comment updatedComment = commentService.updateComment(
+                commentId.longValue(),
+                1L,
+                commentData
+        );
 
         if (updatedComment == null) {
             return ResponseEntity.notFound().build();
@@ -149,7 +160,7 @@ public class CommentController implements CommentsApi {
     @Override
     public ResponseEntity<Comments> postsPostIdCommentsPost(
             Integer postId,
-            CreateCommentRequest createCommentRequest) {
+           @Valid CreateCommentRequest createCommentRequest) {
 
         Comment comment = new Comment();
 

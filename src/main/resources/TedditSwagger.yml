@@ -660,6 +660,8 @@ paths:
           description: User is not authorized to update this comment
         '404':
           description: Comment not found
+        '409':
+          description: Comment cannot be deleted because it has votes
         '500':
           description: Server error
     delete:
@@ -780,6 +782,9 @@ components:
       properties:
         content:
           type: string
+          minLength: 1
+          maxLength: 2000
+          pattern: '.*\S.*'
           example: Ho modificato il commento
     CreateCommentRequest:
       type: object
@@ -788,6 +793,9 @@ components:
       properties:
         content:
           type: string
+          minLength: 1
+          maxLength: 2000
+          pattern: '.*\S.*'
           example: Sono d'accordo con il soggetto in questione
     Comments:
       type: object

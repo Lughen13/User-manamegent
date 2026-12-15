@@ -26,7 +26,7 @@ public class CommentVote {
     @Column(name = "comment_id", nullable = false)
     private Long commentId;
 
-    @Column(nullable = false)
+    @Column(name = "vote_value", nullable = false)
     private Short value;
 
     @Column(name = "created_at", nullable = false)
