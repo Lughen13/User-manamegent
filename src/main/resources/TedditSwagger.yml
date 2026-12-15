@@ -576,7 +576,14 @@ paths:
       tags:
         - Posts
         - Votes
-      parameters: *id004
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
       requestBody:
         required: true
         content:
@@ -598,10 +605,27 @@ paths:
       description: Remove the current user's vote from a Post
       tags:
         - Votes
-      parameters: *id004
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
       responses:
         '204':
           description: Vote removed successfully
+        '400':
+          description: Invalid request parameters
         '404':
           description: Post or vote not found
         '500':
@@ -722,8 +746,15 @@ components:
     VoteRequest:
       type: object
       required:
+        - userId
         - value
       properties:
+        userId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
+
         value:
           type: integer
           enum:

@@ -5,6 +5,10 @@ import com.example.user_management.service.PostService;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+
+import com.example.user_management.entities.PostVote;
+import com.example.user_management.service.PostVoteService;
 import com.example.user_management.exception.PostNotEmptyException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -15,6 +19,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.example.user_management.exception.UserNotMemberException;
 import com.example.user_management.exception.GlobalExceptionHandler;
 import java.time.LocalDateTime;
+import com.example.user_management.exception.PostNotFoundException;
 import com.example.user_management.exception.CommunityNotFoundException;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -24,16 +29,16 @@ class PostControllerTest {
 
     private MockMvc mockMvc;
     private PostService postService;
+    private PostVoteService postVoteService;
 
     @BeforeEach
     void setUp() {
 
-        // Creiamo il Service simulato
         postService = mock(PostService.class);
+        postVoteService = mock(PostVoteService.class);
 
-        // Creiamo il Controller
         PostController controller =
-                new PostController(postService);
+                new PostController(postService, postVoteService);
 
         // Configuriamo la validazione
         LocalValidatorFactoryBean validator =
@@ -461,5 +466,201 @@ class PostControllerTest {
         verify(postService).deletePost(1L, 10L);
     }
 
+    @Test
+    void votePost_shouldReturn200_whenVoteIsValid()
+            throws Exception {
 
+        // ARRANGE
+        Long userId = 1L;
+        Long postId = 5L;
+
+        PostVote savedVote = new PostVote();
+        savedVote.setId(10L);
+        savedVote.setUserId(userId);
+        savedVote.setPostId(postId);
+        savedVote.setValue((short) 1);
+
+        when(postVoteService.votePost(userId, postId, (short) 1))
+                .thenReturn(savedVote);
+
+        when(postVoteService.getPostScore(postId))
+                .thenReturn(3L);
+
+        String requestJson = """
+            {
+                "userId": 1,
+                "value": 1
+            }
+            """;
+
+        // ACT + ASSERT
+        mockMvc.perform(put("/posts/5/vote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.value").value(1))
+                .andExpect(jsonPath("$.score").value(3));
+
+        verify(postVoteService)
+                .votePost(userId, postId, (short) 1);
+
+        verify(postVoteService)
+                .getPostScore(postId);
+    }
+
+    @Test
+    void votePost_shouldReturn200_whenDownvoteIsValid()
+            throws Exception {
+
+        // ARRANGE
+        Long userId = 1L;
+        Long postId = 5L;
+
+        PostVote savedVote = new PostVote();
+        savedVote.setId(10L);
+        savedVote.setUserId(userId);
+        savedVote.setPostId(postId);
+        savedVote.setValue((short) -1);
+
+        when(postVoteService.votePost(userId, postId, (short) -1))
+                .thenReturn(savedVote);
+
+        when(postVoteService.getPostScore(postId))
+                .thenReturn(-2L);
+
+        String requestJson = """
+            {
+                "userId": 1,
+                "value": -1
+            }
+            """;
+
+        // ACT + ASSERT
+        mockMvc.perform(put("/posts/5/vote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.value").value(-1))
+                .andExpect(jsonPath("$.score").value(-2));
+
+        verify(postVoteService)
+                .votePost(userId, postId, (short) -1);
+
+        verify(postVoteService)
+                .getPostScore(postId);
+    }
+
+    @Test
+    void votePost_shouldReturn400_whenValueIsInvalid()
+            throws Exception {
+
+        // ARRANGE
+        String requestJson = """
+            {
+                "userId": 1,
+                "value": 0
+            }
+            """;
+
+        // ACT + ASSERT
+        mockMvc.perform(put("/posts/5/vote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+
+        // Il Service non deve essere chiamato
+        verify(postVoteService, never())
+                .votePost(anyLong(), anyLong(), anyShort());
+
+        verify(postVoteService, never())
+                .getPostScore(anyLong());
+    }
+
+    @Test
+    void votePost_shouldReturn404_whenPostDoesNotExist()
+            throws Exception {
+
+        // ARRANGE
+        when(postVoteService.votePost(1L, 99L, (short) 1))
+                .thenThrow(new PostNotFoundException(
+                        "Post non trovato"
+                ));
+
+        String requestJson = """
+            {
+                "userId": 1,
+                "value": 1
+            }
+            """;
+
+        // ACT + ASSERT
+        mockMvc.perform(put("/posts/99/vote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error")
+                        .value("Post non trovato"));
+
+        verify(postVoteService)
+                .votePost(1L, 99L, (short) 1);
+
+        verify(postVoteService, never())
+                .getPostScore(anyLong());
+    }
+
+    @Test
+    void removePostVote_shouldReturn204_whenVoteExists()
+            throws Exception {
+
+        // ARRANGE
+        Long userId = 1L;
+        Long postId = 5L;
+
+        when(postVoteService.removeVote(userId, postId))
+                .thenReturn(true);
+
+        // ACT + ASSERT
+        mockMvc.perform(delete("/posts/5/vote")
+                        .param("userId", "1"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+        verify(postVoteService).removeVote(userId, postId);
+    }
+
+    @Test
+    void removePostVote_shouldReturn404_whenVoteDoesNotExist()
+            throws Exception {
+
+        when(postVoteService.removeVote(1L, 99L))
+                .thenReturn(false);
+
+        mockMvc.perform(delete("/posts/99/vote")
+                        .param("userId", "1"))
+                .andExpect(status().isNotFound());
+
+        verify(postVoteService).removeVote(1L, 99L);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1"})
+    void removePostVote_shouldReturn400_whenUserIdIsInvalid(String userId)
+            throws Exception {
+
+        mockMvc.perform(delete("/posts/5/vote")
+                        .param("userId", userId))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(postVoteService);
+    }
+
+    @Test
+    void removePostVote_shouldReturn400_whenUserIdIsMissing()
+            throws Exception {
+
+        mockMvc.perform(delete("/posts/5/vote"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(postVoteService);
+    }
 }

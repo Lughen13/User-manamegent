@@ -141,4 +141,10 @@ public class PostService {
 
         return true;
     }
+
+    @Transactional(readOnly = true)
+    public long getPostScore(Long postId) {
+
+        return postVoteRepository.calculateScoreByPostId(postId);
+    }
 }

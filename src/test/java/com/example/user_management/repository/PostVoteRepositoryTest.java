@@ -64,4 +64,52 @@ class PostVoteRepositoryTest {
                 () -> postVoteRepository.saveAndFlush(vote2)
         );
     }
+
+    @Test
+    void calculateScore_shouldReturnSumOfVotes() {
+
+        // ARRANGE
+        Long postId = 5L;
+
+        PostVote vote1 = new PostVote();
+        vote1.setUserId(1L);
+        vote1.setPostId(postId);
+        vote1.setValue((short) 1);
+
+        PostVote vote2 = new PostVote();
+        vote2.setUserId(2L);
+        vote2.setPostId(postId);
+        vote2.setValue((short) 1);
+
+        PostVote vote3 = new PostVote();
+        vote3.setUserId(3L);
+        vote3.setPostId(postId);
+        vote3.setValue((short) -1);
+
+        postVoteRepository.saveAndFlush(vote1);
+        postVoteRepository.saveAndFlush(vote2);
+        postVoteRepository.saveAndFlush(vote3);
+
+        // ACT
+        Long score = postVoteRepository.calculateScoreByPostId(postId);
+
+        // ASSERT
+        assertEquals(1L, score);
+    }
+
+    @Test
+    void calculateScore_shouldReturnZero_whenNoVotesExist() {
+
+        // ARRANGE
+        Long postId = 99L;
+
+        // ACT
+        Long score =
+                postVoteRepository.calculateScoreByPostId(postId);
+
+        // ASSERT
+        assertNotNull(score);
+        assertEquals(0L, score);
+    }
+
 }

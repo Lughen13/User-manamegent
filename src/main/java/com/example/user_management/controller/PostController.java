@@ -1,5 +1,9 @@
 package com.example.user_management.controller;
 
+import com.example.user_management.entities.PostVote;
+import com.example.user_management.model.VoteRequest;
+import com.example.user_management.model.VoteResponse;
+import com.example.user_management.service.PostVoteService;
 import com.example.user_management.entities.Post;
 import com.example.user_management.model.CreatePostRequest;
 import com.example.user_management.service.PostService;
@@ -18,9 +22,14 @@ import org.springframework.web.bind.annotation.*;
 public class PostController {
 
     private final PostService postService;
+    private final PostVoteService postVoteService;
 
-    public PostController(PostService postService) {
+    public PostController(
+            PostService postService,
+            PostVoteService postVoteService) {
+
         this.postService = postService;
+        this.postVoteService = postVoteService;
     }
 
     @PostMapping("/posts")
@@ -83,6 +92,55 @@ public class PostController {
         }
 
         boolean deleted = postService.deletePost(postId, userId);
+
+        if (!deleted) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/posts/{postId}/vote")
+    public ResponseEntity<VoteResponse> votePost(
+            @PathVariable Long postId,
+            @Valid @RequestBody VoteRequest request) {
+
+        short value = request.getValue()
+                .getValue()
+                .shortValue();
+
+        PostVote savedVote = postVoteService.votePost(
+                request.getUserId(),
+                postId,
+                value
+        );
+
+        long score = postVoteService.getPostScore(postId);
+
+        VoteResponse response = new VoteResponse();
+
+        response.setValue(
+                VoteResponse.ValueEnum.fromValue(
+                        (int) savedVote.getValue()
+                )
+        );
+
+        response.setScore(Math.toIntExact(score));
+
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/posts/{postId}/vote")
+    public ResponseEntity<Void> removePostVote(
+            @PathVariable Long postId,
+            @RequestParam Long userId) {
+
+        if (postId == null || postId <= 0 ||
+                userId == null || userId <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        boolean deleted = postVoteService.removeVote(userId, postId);
 
         if (!deleted) {
             return ResponseEntity.notFound().build();
