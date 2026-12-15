@@ -89,4 +89,31 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", ex.getMessage()));
     }
 
+    @ExceptionHandler(UserNotMemberException.class)
+    public ResponseEntity<Map<String, String>> handleUserNotMember(
+            UserNotMemberException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PostForbiddenException.class)
+    public ResponseEntity<Map<String, String>> handlePostForbidden(
+            PostForbiddenException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PostNotEmptyException.class)
+    public ResponseEntity<Map<String, String>> handlePostNotEmpty(
+            PostNotEmptyException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
 }

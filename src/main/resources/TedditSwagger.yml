@@ -512,6 +512,8 @@ paths:
           description: User is not authorized to delete the post
         '404':
           description: Post not found
+        '409':
+          description: Post cannot be deleted beacuse it has comments or votes
         '500':
           description: Server error
   /posts/{postId}/comments:
@@ -520,7 +522,14 @@ paths:
       tags:
         - Posts
         - Comments
-      parameters: *id004
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
       responses:
         '200':
           description: Post comments returned successfully
@@ -530,6 +539,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Comments'
+        '400':
+          description: Invalid request parameters
         '404':
           description: Post not found
         '500':
@@ -786,30 +797,51 @@ components:
     UpdatePostRequest:
       type: object
       required:
+        - userId
         - title
         - content
       properties:
+        userId:
+          type: integer
+          format: int64
+          minimum: 1
         title:
           type: string
+          minLength: 1
+          maxLength: 255
           example: Differenza tra Put e Patch
         content:
           type: string
+          minLength: 1
+          maxLength: 255
           example: Ho aggiornato il contenuto del post
     CreatePostRequest:
       type: object
       required:
+        - userId
         - communityId
         - title
         - content
       properties:
+        userId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
         communityId:
           type: integer
+          format: int64
+          minimum: 1
           example: 3
         title:
           type: string
+          minLength: 1
+          maxLength: 255
           example: Differenza tra Put e Patch
         content:
           type: string
+          minLength: 1
+          maxLength: 255
           example: Sto cercando di capire quando utilizzare Put e Patch
     UpdateCommunityRequest:
       type: object
