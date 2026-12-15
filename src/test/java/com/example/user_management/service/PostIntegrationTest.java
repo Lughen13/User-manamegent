@@ -4,6 +4,11 @@ import com.example.user_management.entities.User;
 import com.example.user_management.entities.Community;
 import com.example.user_management.entities.Membership;
 import com.example.user_management.entities.Post;
+import com.example.user_management.entities.Comment;
+import com.example.user_management.repository.CommentRepository;
+import com.example.user_management.exception.PostNotEmptyException;
+import com.example.user_management.entities.PostVote;
+import com.example.user_management.repository.PostVoteRepository;
 
 import com.example.user_management.repository.UserRepository;
 import com.example.user_management.repository.CommunityRepository;
@@ -37,6 +42,12 @@ class PostIntegrationTest {
 
     @Autowired
     private PostRepository postRepository;
+
+    @Autowired
+    private CommentRepository commentRepository;
+
+    @Autowired
+    private PostVoteRepository postVoteRepository;
 
     @Test
     void createPost_shouldPersistPost_whenUserIsMember() {
@@ -134,5 +145,99 @@ class PostIntegrationTest {
         // ASSERT
         assertTrue(deleted);
         assertFalse(postRepository.existsById(postId));
+    }
+
+    @Test
+    void deletePost_shouldFail_whenCommentsExist() {
+
+        // ARRANGE: creiamo un post
+        Post post = new Post();
+        post.setUserId(1L);
+        post.setCommunityId(5L);
+        post.setTitle("Post con commenti");
+        post.setContent("Contenuto di prova");
+        post.setCreatedAt(LocalDateTime.now());
+
+        Post savedPost = postRepository.saveAndFlush(post);
+
+        Long postId = savedPost.getId();
+
+        // Creiamo un commento associato al post
+        Comment comment = new Comment();
+        comment.setPostId(postId);
+        comment.setUserId(2L);
+        comment.setContent("Commento di prova");
+        comment.setCreatedAt(LocalDateTime.now());
+
+        Comment savedComment =
+                commentRepository.saveAndFlush(comment);
+
+        // ACT + ASSERT
+        PostNotEmptyException exception = assertThrows(
+                PostNotEmptyException.class,
+                () -> postService.deletePost(postId, 1L)
+        );
+
+        assertEquals(
+                "Impossibile eliminare un post con commenti",
+                exception.getMessage()
+        );
+
+        // Il post deve esistere ancora
+        assertTrue(postRepository.existsById(postId));
+
+        // Il commento deve esistere ancora
+        assertTrue(
+                commentRepository.existsById(savedComment.getId())
+        );
+    }
+
+    @Test
+    void deletePost_shouldFail_whenVotesExist() {
+
+        // ARRANGE: creiamo un post
+        Post post = new Post();
+        post.setUserId(1L);
+        post.setCommunityId(5L);
+        post.setTitle("Post con voti");
+        post.setContent("Contenuto di prova");
+        post.setCreatedAt(LocalDateTime.now());
+
+        Post savedPost = postRepository.saveAndFlush(post);
+
+        Long postId = savedPost.getId();
+
+        // Creiamo un voto associato al post
+        PostVote vote = new PostVote();
+        vote.setUserId(2L);
+        vote.setPostId(postId);
+        vote.setValue((short) 1);
+
+        PostVote savedVote =
+                postVoteRepository.saveAndFlush(vote);
+
+        // Verifichiamo che il voto esista
+        assertTrue(
+                postVoteRepository.existsByPostId(postId)
+        );
+
+        // ACT + ASSERT
+        PostNotEmptyException exception = assertThrows(
+                PostNotEmptyException.class,
+                () -> postService.deletePost(postId, 1L)
+        );
+
+        assertEquals(
+                "Impossibile eliminare un post con voti",
+                exception.getMessage()
+        );
+
+        // Il post deve esistere ancora
+        assertTrue(postRepository.existsById(postId));
+
+        // Anche il voto deve esistere ancora
+        assertTrue(
+                postVoteRepository.existsById(savedVote.getId())
+        );
     }
 }

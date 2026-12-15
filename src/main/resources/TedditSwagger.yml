@@ -523,8 +523,8 @@ paths:
         - Posts
         - Comments
       parameters:
-        - name: userId
-          in: query
+        - name: postId
+          in: path
           required: true
           schema:
             type: integer

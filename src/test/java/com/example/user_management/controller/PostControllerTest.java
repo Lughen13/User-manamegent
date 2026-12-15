@@ -5,7 +5,7 @@ import com.example.user_management.service.PostService;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import com.example.user_management.exception.PostNotEmptyException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import com.example.user_management.exception.PostForbiddenException;
@@ -420,4 +420,46 @@ class PostControllerTest {
 
         verifyNoInteractions(postService);
     }
+
+    @Test
+    void deletePost_shouldReturn409_whenCommentsExist()
+            throws Exception {
+
+        // ARRANGE
+        when(postService.deletePost(1L, 10L))
+                .thenThrow(new PostNotEmptyException(
+                        "Impossibile eliminare un post con commenti"
+                ));
+
+        // ACT + ASSERT
+        mockMvc.perform(delete("/posts/1")
+                        .param("userId", "10"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error")
+                        .value("Impossibile eliminare un post con commenti"));
+
+        verify(postService).deletePost(1L, 10L);
+    }
+
+    @Test
+    void deletePost_shouldReturn409_whenVotesExist()
+            throws Exception {
+
+        // ARRANGE
+        when(postService.deletePost(1L, 10L))
+                .thenThrow(new PostNotEmptyException(
+                        "Impossibile eliminare un post con voti"
+                ));
+
+        // ACT + ASSERT
+        mockMvc.perform(delete("/posts/1")
+                        .param("userId", "10"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error")
+                        .value("Impossibile eliminare un post con voti"));
+
+        verify(postService).deletePost(1L, 10L);
+    }
+
+
 }

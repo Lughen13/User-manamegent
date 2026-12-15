@@ -468,4 +468,81 @@ class PostServiceTest {
                 .delete(any(Post.class));
     }
 
+    @Test
+    void deletePost_shouldThrowException_whenVotesExist() {
+
+        // ARRANGE
+        Long postId = 1L;
+        Long userId = 10L;
+
+        Post post = new Post();
+        post.setId(postId);
+        post.setUserId(userId);
+
+        when(postRepository.findById(postId))
+                .thenReturn(Optional.of(post));
+
+        // Il post non contiene commenti
+        when(commentRepository.existsByPostId(postId))
+                .thenReturn(false);
+
+        // Il post contiene almeno un voto
+        when(postVoteRepository.existsByPostId(postId))
+                .thenReturn(true);
+
+        // ACT + ASSERT
+        PostNotEmptyException exception = assertThrows(
+                PostNotEmptyException.class,
+                () -> postService.deletePost(postId, userId)
+        );
+
+        assertEquals(
+                "Impossibile eliminare un post con voti",
+                exception.getMessage()
+        );
+
+        verify(commentRepository).existsByPostId(postId);
+        verify(postVoteRepository).existsByPostId(postId);
+
+        // Nessuna eliminazione
+        verify(postRepository, never())
+                .delete(any(Post.class));
+    }
+
+    @Test
+    void deletePost_shouldDeletePost_whenNoCommentsOrVotesExist() {
+
+        // ARRANGE
+        Long postId = 1L;
+        Long userId = 10L;
+
+        Post post = new Post();
+        post.setId(postId);
+        post.setUserId(userId);
+        post.setTitle("Post da eliminare");
+
+        when(postRepository.findById(postId))
+                .thenReturn(Optional.of(post));
+
+        when(commentRepository.existsByPostId(postId))
+                .thenReturn(false);
+
+        when(postVoteRepository.existsByPostId(postId))
+                .thenReturn(false);
+
+        // ACT
+        boolean result = postService.deletePost(postId, userId);
+
+        // ASSERT
+        assertTrue(result);
+
+        verify(postRepository).findById(postId);
+
+        verify(commentRepository).existsByPostId(postId);
+
+        verify(postVoteRepository).existsByPostId(postId);
+
+        verify(postRepository).delete(post);
+    }
+
 }
