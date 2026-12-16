@@ -38,6 +38,10 @@ public class User {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "keycloak_subject", unique = true, length = 255)
+    private String keycloakSubject;
+
+
 
     // Costruttore vuoto richiesto da JPA
     public User() {
@@ -124,5 +128,13 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getKeycloakSubject() {
+        return keycloakSubject;
+    }
+
+    public void setKeycloakSubject(String keycloakSubject) {
+        this.keycloakSubject = keycloakSubject;
     }
 }

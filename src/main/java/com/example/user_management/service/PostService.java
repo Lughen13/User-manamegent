@@ -10,7 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.user_management.exception.CommunityNotFoundException;
 import java.time.LocalDateTime;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import com.example.user_management.dto.PostSummaryResponse;
+import com.example.user_management.exception.PostNotFoundException;
 import com.example.user_management.exception.PostNotEmptyException;
 import com.example.user_management.repository.CommentRepository;
 import com.example.user_management.repository.PostVoteRepository;
@@ -146,5 +150,109 @@ public class PostService {
     public long getPostScore(Long postId) {
 
         return postVoteRepository.calculateScoreByPostId(postId);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Post> getAllPosts(int page, int size) {
+
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Parametri di paginazione non validi"
+            );
+        }
+
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Direction.DESC,
+                        "createdAt"
+                ).and(Sort.by(
+                        Sort.Direction.DESC,
+                        "id"
+                ))
+        );
+
+        return postRepository.findAll(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Post> getPostsByCommunity(
+            Long communityId,
+            int page,
+            int size) {
+
+        if (communityId == null || communityId <= 0) {
+            throw new IllegalArgumentException(
+                    "Identificativo community non valido"
+            );
+        }
+
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Parametri di paginazione non validi"
+            );
+        }
+
+        if (!communityRepository.existsById(communityId)) {
+            throw new CommunityNotFoundException(
+                    "Community non trovata"
+            );
+        }
+
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Direction.DESC,
+                        "createdAt"
+                ).and(Sort.by(
+                        Sort.Direction.DESC,
+                        "id"
+                ))
+        );
+
+        return postRepository.findByCommunityId(
+                communityId,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public PostSummaryResponse getPostSummary(Long postId) {
+
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() ->
+                        new PostNotFoundException("Post non trovato")
+                );
+
+        Long score =
+                postVoteRepository.calculateScoreByPostId(postId);
+
+        long commentCount =
+                commentRepository.countByPostId(postId);
+
+        return new PostSummaryResponse(
+                post.getId(),
+                post.getUserId(),
+                post.getCommunityId(),
+                post.getTitle(),
+                post.getContent(),
+                post.getCreatedAt(),
+                score != null ? score : 0L,
+                commentCount
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PostSummaryResponse> getPostSummaries(
+            int page,
+            int size) {
+
+        Page<Post> posts = getAllPosts(page, size);
+
+        return posts.map(post ->
+                getPostSummary(post.getId())
+        );
     }
 }

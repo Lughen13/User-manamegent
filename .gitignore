@@ -31,3 +31,30 @@ build/
 
 ### VS Code ###
 .vscode/
+# Java / Maven
+target/
+*.class
+
+# IntelliJ
+.idea/
+*.iml
+
+# React / Vite
+**/node_modules/
+**/dist/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Secrets
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db

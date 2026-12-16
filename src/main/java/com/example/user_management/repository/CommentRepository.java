@@ -10,4 +10,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     List<Comment> findByPostId(Long postId);
 
     boolean existsByPostId(Long postId);
+
+    long countByPostId(Long postId);
+
 }

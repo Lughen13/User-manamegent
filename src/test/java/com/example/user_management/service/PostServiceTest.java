@@ -9,7 +9,11 @@ import com.example.user_management.repository.MembershipRepository;
 import com.example.user_management.repository.CommentRepository;
 import com.example.user_management.repository.PostVoteRepository;
 import com.example.user_management.exception.PostNotEmptyException;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import com.example.user_management.dto.PostSummaryResponse;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.Optional;
@@ -543,6 +547,146 @@ class PostServiceTest {
         verify(postVoteRepository).existsByPostId(postId);
 
         verify(postRepository).delete(post);
+    }
+
+    @Test
+    void getAllPosts_shouldReturnPaginatedPosts() {
+
+        // ARRANGE
+        Post post = new Post();
+
+        post.setId(1L);
+        post.setTitle("Primo post Teddit");
+
+        Page<Post> expectedPage =
+                new PageImpl<>(List.of(post));
+
+        when(postRepository.findAll(any(Pageable.class)))
+                .thenReturn(expectedPage);
+
+        // ACT
+        Page<Post> result = postService.getAllPosts(0, 10);
+
+        // ASSERT
+        assertNotNull(result);
+
+        assertEquals(1, result.getTotalElements());
+
+        assertEquals(
+                "Primo post Teddit",
+                result.getContent().get(0).getTitle()
+        );
+
+        verify(postRepository)
+                .findAll(any(Pageable.class));
+    }
+
+    @Test
+    void getPostsByCommunity_shouldReturnPaginatedPosts() {
+
+        // ARRANGE
+        Long communityId = 1L;
+
+        Post post = new Post();
+        post.setId(10L);
+        post.setCommunityId(communityId);
+        post.setTitle("Spring Boot 4");
+
+        Page<Post> expectedPage =
+                new PageImpl<>(List.of(post));
+
+        when(communityRepository.existsById(communityId))
+                .thenReturn(true);
+
+        when(postRepository.findByCommunityId(
+                eq(communityId),
+                any(Pageable.class)
+        )).thenReturn(expectedPage);
+
+        // ACT
+        Page<Post> result = postService.getPostsByCommunity(
+                communityId,
+                0,
+                10
+        );
+
+        // ASSERT
+        assertEquals(1, result.getTotalElements());
+
+        assertEquals(
+                "Spring Boot 4",
+                result.getContent().get(0).getTitle()
+        );
+
+        verify(communityRepository).existsById(communityId);
+
+        verify(postRepository).findByCommunityId(
+                eq(communityId),
+                any(Pageable.class)
+        );
+    }
+
+    @Test
+    void getPostSummary_shouldReturnScoreAndCommentCount() {
+
+        Long postId = 1L;
+
+        Post post = new Post();
+        post.setId(postId);
+        post.setUserId(10L);
+        post.setCommunityId(5L);
+        post.setTitle("Spring Boot");
+        post.setContent("Contenuto di prova");
+
+        when(postRepository.findById(postId))
+                .thenReturn(Optional.of(post));
+
+        when(postVoteRepository.calculateScoreByPostId(postId))
+                .thenReturn(3L);
+
+        when(commentRepository.countByPostId(postId))
+                .thenReturn(5L);
+
+        PostSummaryResponse result =
+                postService.getPostSummary(postId);
+
+        assertEquals(1L, result.id());
+        assertEquals(3L, result.score());
+        assertEquals(5L, result.commentCount());
+
+        verify(postRepository).findById(postId);
+        verify(postVoteRepository).calculateScoreByPostId(postId);
+        verify(commentRepository).countByPostId(postId);
+    }
+
+    @Test
+    void getPostSummaries_shouldReturnPaginatedSummaries() {
+
+        Post post = new Post();
+        post.setId(1L);
+        post.setUserId(10L);
+        post.setCommunityId(5L);
+        post.setTitle("Spring Boot");
+        post.setContent("Contenuto di prova");
+
+        when(postRepository.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(post)));
+
+        when(postRepository.findById(1L))
+                .thenReturn(Optional.of(post));
+
+        when(postVoteRepository.calculateScoreByPostId(1L))
+                .thenReturn(3L);
+
+        when(commentRepository.countByPostId(1L))
+                .thenReturn(5L);
+
+        Page<PostSummaryResponse> result =
+                postService.getPostSummaries(0, 10);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(3L, result.getContent().get(0).score());
+        assertEquals(5L, result.getContent().get(0).commentCount());
     }
 
 }

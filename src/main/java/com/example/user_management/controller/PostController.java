@@ -17,6 +17,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.example.user_management.dto.PostSummaryResponse;
+
+
+
 
 @RestController
 public class PostController {
@@ -147,6 +153,44 @@ public class PostController {
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/posts")
+    public ResponseEntity<Page<Post>> getAllPosts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Page<Post> posts = postService.getAllPosts(
+                page,
+                size
+        );
+
+        return ResponseEntity.ok(posts);
+    }
+
+    @GetMapping("/communities/{communityId}/posts")
+    public ResponseEntity<Page<Post>> getPostsByCommunity(
+            @PathVariable Long communityId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Page<Post> posts = postService.getPostsByCommunity(
+                communityId,
+                page,
+                size
+        );
+
+        return ResponseEntity.ok(posts);
+    }
+
+    @GetMapping("/posts/summaries")
+    public ResponseEntity<Page<PostSummaryResponse>> getPostSummaries(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        return ResponseEntity.ok(
+                postService.getPostSummaries(page, size)
+        );
     }
 
 }
